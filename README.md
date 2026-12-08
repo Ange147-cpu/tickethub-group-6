@@ -6,7 +6,30 @@ Vous construisez, en équipe, l'API back-end d'une plateforme de billetterie d'�
 
 ## Démarrage
 
-> **À rédiger par votre équipe (ticket BIL-101).** Décrivez ici, pas à pas, comment lancer le projet sur une machine neuve. Un autre membre de l'équipe doit pouvoir suivre cette section sans aide.
+### Prérequis
+- Git
+- Docker Desktop (avec WSL2 sous Windows), lancé avec le statut « Engine running »
+
+### Installation
+```bash
+git clone https://github.com/Ange147-cpu/tickethub-group-6.git
+cd tickethub-group-6
+cp .env.example .env
+docker compose up -d
+docker compose exec app composer install
+docker compose exec app php artisan key:generate
+docker compose exec app php artisan migrate --seed
+```
+Le premier `docker compose up -d` peut prendre 5 à 15 minutes.
+
+### Vérification
+- `docker compose ps` : les 4 services (app, mysql, redis, mailpit) sont `Up (healthy)`
+- http://localhost:8000/up affiche « Application en cours »
+- `docker compose exec app php artisan test` : tous les tests passent
+
+### Problèmes fréquents
+- **Port déjà utilisé** : modifier `APP_PORT` ou `FORWARD_DB_PORT` dans `.env`, puis relancer `docker compose up -d`.
+- **`TLS handshake timeout`** pendant le téléchargement : relancer `docker compose up -d`.
 
 ## Ce que contient le dépôt
 
