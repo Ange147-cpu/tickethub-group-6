@@ -5,17 +5,18 @@ namespace App\Actions;
 use App\Data\EventFilters;
 use App\Models\Event;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
 
 class ListPublishedEvents
 {
     /**
-     * Événements publiés et à venir, filtrés selon les critères reçus.
+     * Événements publiés et à venir, filtrés et triés selon les critères reçus.
      *
      * @return LengthAwarePaginator<int, Event>
      */
     public function handle(EventFilters $filters): LengthAwarePaginator
     {
-        return Event::query()
+        $query = Event::query()
             ->published()
             ->upcoming()
             ->when($filters->city, fn ($query, $city) => $query->inCity($city))
@@ -23,9 +24,29 @@ class ListPublishedEvents
             ->when($filters->startsAfter, fn ($query, $date) => $query->startsAfter($date))
             ->when($filters->startsBefore, fn ($query, $date) => $query->startsBefore($date))
             ->with('venue')
-            ->orderBy('starts_at')
-            ->orderBy('id')
-            ->paginate($filters->perPage)
-            ->withQueryString();
+            ->withMin('ticketCategories', 'price');
+
+        $this->applySort($query, $filters->sort);
+
+        return $query->paginate($filters->perPage)->withQueryString();
+    }
+
+    /**
+     * Le tri a déjà été validé par la liste blanche : seules des colonnes connues arrivent ici.
+     * Le tri secondaire sur id garantit un ordre stable entre deux événements à égalité.
+     *
+     * @param  Builder<Event>  $query
+     */
+    private function applySort(Builder $query, string $sort): void
+    {
+        $direction = str_starts_with($sort, '-') ? 'desc' : 'asc';
+
+        $column = match (ltrim($sort, '-')) {
+            'title' => 'title',
+            'price' => 'ticket_categories_min_price',
+            default => 'starts_at',
+        };
+
+        $query->orderBy($column, $direction)->orderBy('id');
     }
 }
