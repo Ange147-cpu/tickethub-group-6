@@ -10,6 +10,9 @@ use Illuminate\Validation\Rule;
 
 class ListEventsRequest extends FormRequest
 {
+    /** Tris autorisés : liste blanche, le « - » inverse l'ordre. */
+    public const SORTS = ['starts_at', '-starts_at', 'title', '-title', 'price', '-price'];
+
     public function authorize(): bool
     {
         return true;
@@ -32,6 +35,7 @@ class ListEventsRequest extends FormRequest
                 'date',
                 Rule::when($this->filled('filter.starts_after'), 'after_or_equal:filter.starts_after'),
             ],
+            'sort' => ['sometimes', Rule::in(self::SORTS)],
             'per_page' => ['sometimes', 'integer', 'between:1,100'],
         ];
     }
@@ -45,6 +49,7 @@ class ListEventsRequest extends FormRequest
             category: $this->enum('filter.category', EventCategory::class),
             startsAfter: $this->date('filter.starts_after')?->startOfDay(),
             startsBefore: $this->date('filter.starts_before')?->endOfDay(),
+            sort: $this->string('sort', 'starts_at')->toString(),
             perPage: $this->integer('per_page', 15),
         );
     }
