@@ -13,11 +13,7 @@ class EventController extends Controller
 {
     public function index(ListEventsRequest $request, ListPublishedEvents $action): AnonymousResourceCollection
     {
-        $events = $action->handle(
-            perPage: $request->integer('per_page', 15),
-        );
-
-        return EventResource::collection($events);
+        return EventResource::collection($action->handle($request->toFilters()));
     }
 
     public function show(int $event, ShowPublishedEvent $action): EventResource
