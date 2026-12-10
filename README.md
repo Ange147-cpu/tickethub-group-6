@@ -144,3 +144,11 @@ Chaque endpoint suit le même découpage (voir l'énoncé de la séance 1) :
 | Form Request | Validation de l'entrée (422 si invalide) | `app/Http/Requests/Api/V1/` |
 | Action       | Logique métier, indépendante de HTTP     | `app/Actions/`              |
 | API Resource | Format de la réponse JSON : le contrat   | `app/Http/Resources/V1/`    |
+
+## Équipe (groupe 6)
+
+| Membre | GitHub | Rôle |
+| ------ | ------ | ---- |
+| KOUAI Ange Elisé | @Ange147-cpu | Dépôt, README, endpoints, filtres |
+| Emmanuel Henry | @emanuelhenry554 | composer check, endpoints, tri, pagination |
+| Vondoli Koffi Abraham | @abr4364 | Documentation, revue de code |
