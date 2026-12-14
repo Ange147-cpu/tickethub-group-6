@@ -27,6 +27,10 @@ Le premier `docker compose up -d` peut prendre 5 à 15 minutes.
 - http://localhost:8000/up affiche « Application en cours »
 - `docker compose exec app php artisan test` : tous les tests passent
 
+### Documentation de l'API
+- Documentation interactive (OpenAPI, générée par Scramble) : http://localhost:8000/docs/api
+- Spécification OpenAPI au format JSON : http://localhost:8000/docs/api.json
+
 ### Problèmes fréquents
 - **Port déjà utilisé** : modifier `APP_PORT` ou `FORWARD_DB_PORT` dans `.env`, puis relancer `docker compose up -d`.
 - **`TLS handshake timeout`** pendant le téléchargement : relancer `docker compose up -d`.
