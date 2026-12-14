@@ -101,4 +101,11 @@ class Event extends Model
     {
         $query->where('starts_at', '<=', $date);
     }
+
+    /** Recherche plein texte sur le titre et la description (index FULLTEXT). */
+    #[Scope]
+    protected function search(Builder $query, string $terms): void
+    {
+        $query->whereFullText(['title', 'description'], $terms);
+    }
 }

@@ -35,6 +35,7 @@ class ListEventsRequest extends FormRequest
                 'date',
                 Rule::when($this->filled('filter.starts_after'), 'after_or_equal:filter.starts_after'),
             ],
+            'q' => ['sometimes', 'string', 'min:3', 'max:100'],
             'sort' => ['sometimes', Rule::in(self::SORTS)],
             'per_page' => ['sometimes', 'integer', 'between:1,100'],
         ];
@@ -43,12 +44,14 @@ class ListEventsRequest extends FormRequest
     public function toFilters(): EventFilters
     {
         $city = $this->string('filter.city')->trim()->toString();
+        $search = $this->string('q')->trim()->toString();
 
         return new EventFilters(
             city: $city !== '' ? $city : null,
             category: $this->enum('filter.category', EventCategory::class),
             startsAfter: $this->date('filter.starts_after')?->startOfDay(),
             startsBefore: $this->date('filter.starts_before')?->endOfDay(),
+            search: $search !== '' ? $search : null,
             sort: $this->string('sort', 'starts_at')->toString(),
             perPage: $this->integer('per_page', 15),
         );
