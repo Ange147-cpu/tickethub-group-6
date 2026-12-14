@@ -16,6 +16,8 @@ final readonly class EventFilters
         public ?EventCategory $category = null,
         public ?CarbonInterface $startsAfter = null,
         public ?CarbonInterface $startsBefore = null,
+        public ?int $priceMax = null,
+        public bool $availableOnly = false,
         public ?string $search = null,
         public string $sort = 'starts_at',
         public int $perPage = 15,

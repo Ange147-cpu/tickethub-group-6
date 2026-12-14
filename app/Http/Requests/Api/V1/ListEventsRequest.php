@@ -26,7 +26,7 @@ class ListEventsRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'filter' => ['sometimes', 'array:city,category,starts_after,starts_before'],
+            'filter' => ['sometimes', 'array:city,category,starts_after,starts_before,price_max,available'],
             'filter.city' => ['sometimes', 'string', 'max:100'],
             'filter.category' => ['sometimes', Rule::enum(EventCategory::class)],
             'filter.starts_after' => ['sometimes', 'date'],
@@ -35,6 +35,8 @@ class ListEventsRequest extends FormRequest
                 'date',
                 Rule::when($this->filled('filter.starts_after'), 'after_or_equal:filter.starts_after'),
             ],
+            'filter.price_max' => ['sometimes', 'integer', 'min:0'],
+            'filter.available' => ['sometimes', 'boolean'],
             'q' => ['sometimes', 'string', 'min:3', 'max:100'],
             'sort' => ['sometimes', Rule::in(self::SORTS)],
             'per_page' => ['sometimes', 'integer', 'between:1,100'],
@@ -51,6 +53,8 @@ class ListEventsRequest extends FormRequest
             category: $this->enum('filter.category', EventCategory::class),
             startsAfter: $this->date('filter.starts_after')?->startOfDay(),
             startsBefore: $this->date('filter.starts_before')?->endOfDay(),
+            priceMax: $this->filled('filter.price_max') ? $this->integer('filter.price_max') : null,
+            availableOnly: $this->boolean('filter.available'),
             search: $search !== '' ? $search : null,
             sort: $this->string('sort', 'starts_at')->toString(),
             perPage: $this->integer('per_page', 15),

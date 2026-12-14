@@ -108,4 +108,25 @@ class Event extends Model
     {
         $query->whereFullText(['title', 'description'], $terms);
     }
+
+    /**
+     * Garde les événements dont AU MOINS UNE MÊME catégorie de billets respecte
+     * tous les critères demandés (prix maximum et/ou places restantes).
+     * Les deux conditions sont dans le même whereHas : elles portent sur la même catégorie.
+     */
+    #[Scope]
+    protected function withMatchingTicketCategory(Builder $query, ?int $priceMax, bool $availableOnly): void
+    {
+        $query->whereHas('ticketCategories', function (Builder $category) use ($priceMax, $availableOnly) {
+            if ($priceMax !== null) {
+                $category->where('price', '<=', $priceMax);
+            }
+
+            if ($availableOnly) {
+                $category->whereRaw(
+                    'quota > (select count(*) from tickets where tickets.ticket_category_id = ticket_categories.id)'
+                );
+            }
+        });
+    }
 }
