@@ -31,6 +31,10 @@ class AppServiceProvider extends ServiceProvider
             NotFoundProblemResponse::class,
         ]);
 
+        // BIL-303 : limite générale de l'API, réglable par API_RATE_LIMIT (voir config/api.php).
+        RateLimiter::for('api', fn (Request $request) => Limit::perMinute(config()->integer('api.rate_limit'))
+            ->by($request->user()?->id ?: $request->ip()));
+
         // BIL-301 : 5 tentatives de connexion par minute, par e-mail et par adresse IP.
         RateLimiter::for('login', fn (Request $request) => Limit::perMinute(5)
             ->by($request->string('email')->lower()->value().'|'.$request->ip()));
