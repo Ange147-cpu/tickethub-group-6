@@ -47,6 +47,7 @@ class ApiExceptionRenderer
     private function fromHttpException(HttpExceptionInterface $e): JsonResponse
     {
         $response = match ($e->getStatusCode()) {
+            401 => $this->problem(401, 'unauthenticated', 'Non authentifié', $e->getMessage() !== '' ? $e->getMessage() : 'Vous devez être authentifié pour accéder à cette ressource.'),
             404 => $this->problem(404, 'not-found', 'Ressource introuvable', 'Aucune route ne correspond à cette URL.'),
             405 => $this->problem(405, 'method-not-allowed', 'Méthode non autorisée', 'Cette méthode HTTP n\'est pas autorisée pour cette URL.'),
             default => $this->problem($e->getStatusCode(), 'http-error', 'Erreur HTTP', 'La requête n\'a pas pu être traitée.'),

@@ -5,6 +5,9 @@ namespace App\Providers;
 use App\OpenApi\NotFoundProblemResponse;
 use App\OpenApi\ValidationProblemResponse;
 use Dedoc\Scramble\Scramble;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -27,5 +30,9 @@ class AppServiceProvider extends ServiceProvider
             ValidationProblemResponse::class,
             NotFoundProblemResponse::class,
         ]);
+
+        // BIL-301 : 5 tentatives de connexion par minute, par e-mail et par adresse IP.
+        RateLimiter::for('login', fn (Request $request) => Limit::perMinute(5)
+            ->by($request->string('email')->lower()->value().'|'.$request->ip()));
     }
 }
