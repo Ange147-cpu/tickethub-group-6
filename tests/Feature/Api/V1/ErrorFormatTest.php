@@ -3,8 +3,8 @@
 use App\Models\Event;
 use Illuminate\Support\Facades\Route;
 
+use function Pest\Laravel\deleteJson;
 use function Pest\Laravel\getJson;
-use function Pest\Laravel\postJson;
 
 it('renvoie une 404 au format du contrat pour une route inconnue', function () {
     getJson('/api/v1/route-inconnue')
@@ -30,7 +30,8 @@ it('renvoie une 404 au format du contrat pour un événement en brouillon', func
 });
 
 it('renvoie une 405 au format du contrat', function () {
-    postJson('/api/v1/events')
+    // BIL-302 : POST /events existe désormais ; DELETE /events reste non autorisé.
+    deleteJson('/api/v1/events')
         ->assertMethodNotAllowed()
         ->assertHeader('Content-Type', 'application/problem+json')
         ->assertJsonPath('type', 'https://api.tickethub.test/errors/method-not-allowed')

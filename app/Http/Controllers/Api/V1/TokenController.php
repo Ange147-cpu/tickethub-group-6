@@ -20,7 +20,7 @@ class TokenController extends Controller
     /**
      * Obtenir un jeton.
      *
-     * Un organisateur reçoit l'ability events:write ; un client, aucune.
+     * Un organisateur (ou un admin) reçoit l'ability events:write ; un client, aucune.
      */
     public function store(CreateTokenRequest $request): JsonResponse
     {
@@ -31,7 +31,8 @@ class TokenController extends Controller
             abort(401, 'Identifiants invalides.');
         }
 
-        $abilities = $user->hasRole(UserRole::Organizer) ? ['events:write'] : [];
+        // L'organisateur (et l'admin, qui peut tout gérer) reçoit events:write ; le client, aucune ability.
+        $abilities = $user->hasRole(UserRole::Organizer) || $user->hasRole(UserRole::Admin) ? ['events:write'] : [];
         $token = $user->createToken($request->string('device_name')->value(), $abilities);
 
         return response()->json([

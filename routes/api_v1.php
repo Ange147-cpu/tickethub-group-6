@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\V1\EventController;
+use App\Http\Controllers\Api\V1\OrganizerEventController;
 use App\Http\Controllers\Api\V1\TokenController;
 use Illuminate\Support\Facades\Route;
 
@@ -16,6 +17,19 @@ Route::get('events/{event}', [EventController::class, 'show'])
 Route::post('auth/tokens', [TokenController::class, 'store'])
     ->middleware('throttle:login')
     ->name('auth.tokens.store');
-Route::delete('auth/tokens/current', [TokenController::class, 'destroy'])
-    ->middleware('auth:sanctum')
-    ->name('auth.tokens.destroy');
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::delete('auth/tokens/current', [TokenController::class, 'destroy'])
+        ->name('auth.tokens.destroy');
+
+    // BIL-302 : gestion des événements, réservée aux jetons portant events:write.
+    Route::middleware('abilities:events:write')->group(function () {
+        Route::post('events', [OrganizerEventController::class, 'store'])->name('events.store');
+        Route::patch('events/{event}', [OrganizerEventController::class, 'update'])
+            ->whereNumber('event')
+            ->name('events.update');
+        Route::post('events/{event}/publish', [OrganizerEventController::class, 'publish'])
+            ->whereNumber('event')
+            ->name('events.publish');
+    });
+});
