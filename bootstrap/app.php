@@ -1,6 +1,7 @@
 <?php
 
 use App\Exceptions\ApiExceptionRenderer;
+use App\Http\Middleware\DeprecateApiV1;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -18,6 +19,9 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // BIL-301 : l'API n'a pas de page de connexion ; un appel sans jeton reçoit une 401 JSON.
         $middleware->redirectGuestsTo(fn (Request $request) => $request->is('api/*') ? null : '/');
+
+        // BIL-305 : en-têtes de dépréciation sur toute réponse /api/v1, erreurs comprises.
+        $middleware->append(DeprecateApiV1::class);
 
         // BIL-302 : vérification des abilities des jetons Sanctum.
         $middleware->alias([
