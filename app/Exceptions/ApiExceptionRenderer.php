@@ -51,6 +51,7 @@ class ApiExceptionRenderer
             403 => $this->problem(403, 'forbidden', 'Accès refusé', 'Vous n\'avez pas le droit d\'effectuer cette action.'),
             404 => $this->problem(404, 'not-found', 'Ressource introuvable', 'Aucune route ne correspond à cette URL.'),
             405 => $this->problem(405, 'method-not-allowed', 'Méthode non autorisée', 'Cette méthode HTTP n\'est pas autorisée pour cette URL.'),
+            429 => $this->problem(429, 'too-many-requests', 'Trop de requêtes', 'Vous avez dépassé la limite de requêtes. Réessayez après le délai indiqué par Retry-After.'),
             default => $this->problem($e->getStatusCode(), 'http-error', 'Erreur HTTP', 'La requête n\'a pas pu être traitée.'),
         };
 
